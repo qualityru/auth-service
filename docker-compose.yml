@@ -1,0 +1,26 @@
+services:
+  db:
+    image: postgres:16
+    container_name: auth_service_db
+    environment:
+      POSTGRES_DB: auth_service
+      POSTGRES_USER: auth_user
+      POSTGRES_PASSWORD: auth_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  app:
+    build: .
+    container_name: auth_service_app
+    environment:
+      DATABASE_URL: postgresql://auth_user:auth_password@db:5432/auth_service
+      JWT_SECRET_KEY: change-this-secret
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
